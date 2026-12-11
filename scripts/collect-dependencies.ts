@@ -29,10 +29,7 @@
  *
  *   - npm production dependencies (what vsce packages into node_modules/), taken from
  *     package-lock.json.
- *   - @apple/tree-sitter-pkl: a dev dependency, but it is compiled into out/pkl.wasm.
- *   - apple/pkl.tmbundle (git submodule): out/pkl.tmLanguage.json is generated from it.
- *   - emscripten: its runtime (libc, malloc, JS glue) is linked into tree-sitter.wasm and
- *     pkl.wasm. Included at the version used for each of them.
+ *   - apple/pkl.tmbundle (git submodule): out/pkl.tmLanguage.json is copied from it.
  *
  * Dev dependencies and build tools that are not shipped are excluded.
  *
@@ -53,29 +50,6 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
 const ROOT = path.resolve(__dirname, "..");
-
-/** Dev dependencies whose build output ends up in the vsix. */
-const SHIPPED_DEV_DEPENDENCIES: Record<string, string> = {
-  "@apple/tree-sitter-pkl": "compiled into out/pkl.wasm",
-};
-
-/**
- * Upstream paths to collect for monorepos, in addition to top-level files (LICENSE, etc.).
- * Defaults to the `repository.directory` of the package, or the whole repo if unset.
- */
-const UPSTREAM_PATHS: Record<string, string[]> = {
-  // tree-sitter.wasm is compiled from the C runtime in lib/src, not just lib/binding_web.
-  "web-tree-sitter": ["lib"],
-};
-
-/**
- * Parts of emscripten that can end up in a compiled binary: system libraries (musl libc, dlmalloc,
- * compiler-rt, ...), their headers, and the JS runtime/glue (tree-sitter.cjs).
- */
-const EMSCRIPTEN_PATHS = ["system/lib", "system/include", "src"];
-
-/** Dual licensed (see its LICENSE file), which GitHub's license API reports as NOASSERTION. */
-const EMSCRIPTEN_LICENSE = "MIT OR NCSA";
 
 const NPM_DEFAULT_REGISTRY = "https://registry.npmjs.org";
 const USER_AGENT = "pkl-vscode-collect-dependencies";
@@ -337,14 +311,8 @@ async function npmComponents(registry: string): Promise<Component[]> {
       continue;
     }
     const name = lockPath.slice(lockPath.lastIndexOf("node_modules/") + "node_modules/".length);
-    let reason: string;
     if (entry.dev) {
-      if (!(name in SHIPPED_DEV_DEPENDENCIES)) {
-        continue;
-      }
-      reason = SHIPPED_DEV_DEPENDENCIES[name];
-    } else {
-      reason = "npm production dependency (packaged in node_modules/)";
+      continue;
     }
     const key = `${name}@${entry.version}`;
     if (components.has(key)) {
@@ -358,7 +326,7 @@ async function npmComponents(registry: string): Promise<Component[]> {
       name,
       version: entry.version,
       license: entry.license || meta.license || null,
-      reason,
+      reason: "npm production dependency (packaged in node_modules/)",
       npmTarball: entry.resolved,
       npmIntegrity: entry.integrity,
       notes: [],
@@ -374,7 +342,7 @@ async function npmComponents(registry: string): Promise<Component[]> {
         meta.gitHead,
       );
       if (commit) {
-        const paths = UPSTREAM_PATHS[name] ?? (directory ? [directory] : []);
+        const paths = directory ? [directory] : [];
         component.upstream = { repo, commit, paths, resolvedBy: how };
         if (how.startsWith("approximate")) {
           component.notes.push(how);
@@ -405,59 +373,10 @@ async function tmbundleComponent(): Promise<Component> {
     name: repo.split("/")[1],
     version: commit.slice(0, 12),
     license: await githubLicense(repo),
-    reason: "out/pkl.tmLanguage.json is generated from it",
+    reason: "out/pkl.tmLanguage.json is copied from it",
     upstream: { repo, commit, paths: [], resolvedBy: "git submodule textmate-bundle" },
     notes: [],
   };
-}
-
-async function emscriptenComponents(components: Component[]): Promise<Component[]> {
-  const versions = new Map<string, string[]>();
-  const addBinary = (version: string, binary: string) =>
-    versions.set(version, [...(versions.get(version) ?? []), binary]);
-
-  // tree-sitter.wasm: built by tree-sitter with the emscripten version pinned in its repo.
-  const webTreeSitter = components.find((c) => c.name === "web-tree-sitter")?.upstream;
-  if (webTreeSitter) {
-    let version: string | undefined;
-    for (const file of ["crates/loader/emscripten-version", "cli/loader/emscripten-version"]) {
-      const content = await githubFile(webTreeSitter.repo, file, webTreeSitter.commit);
-      if (content) {
-        version = content.toString().trim();
-        break;
-      }
-    }
-    if (!version) {
-      throw new Fatal("Could not determine the emscripten version used by web-tree-sitter");
-    }
-    addBinary(version, "node_modules/web-tree-sitter/tree-sitter.wasm, tree-sitter.cjs");
-  }
-
-  // pkl.wasm: built by our release workflow.
-  const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
-  const pklWasmVersion = /emsdk install (\S+)/.exec(workflow)?.[1];
-  if (!pklWasmVersion) {
-    throw new Fatal("Could not determine the emscripten version from release.yml");
-  }
-  addBinary(pklWasmVersion, "out/pkl.wasm");
-
-  const repo = "emscripten-core/emscripten";
-  const result: Component[] = [];
-  for (const [version, binaries] of versions) {
-    const commit = await githubResolveCommit(repo, `refs/tags/${version}`);
-    if (!commit) {
-      throw new Fatal(`emscripten tag ${version} not found`);
-    }
-    result.push({
-      name: "emscripten",
-      version,
-      license: EMSCRIPTEN_LICENSE,
-      reason: `runtime linked into ${binaries.join("; ")}`,
-      upstream: { repo, commit, paths: EMSCRIPTEN_PATHS, resolvedBy: `tag ${version}` },
-      notes: [],
-    });
-  }
-  return result;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -602,7 +521,6 @@ async function main(): Promise<void> {
 
   const components = await npmComponents(registry);
   components.push(await tmbundleComponent());
-  components.push(...(await emscriptenComponents(components)));
   components.sort((a, b) => (folderOf(a) < folderOf(b) ? -1 : 1));
 
   // Downloaded archives are untrusted: each kind of file lives in its own empty directory.

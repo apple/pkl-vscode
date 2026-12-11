@@ -1,7 +1,7 @@
 {
   "name": "pkl-vscode",
   "displayName": "Pkl",
-  "description": "Syntax highlighting, bracket matching, and code folding for Pkl files.",
+  "description": "Rich language support for Pkl files.",
   "icon": "img/icon.png",
   "version": "0.24.0",
   "publisher": "Pkl",
@@ -58,51 +58,6 @@
         "language": "pkl",
         "scopeName": "source.pkl",
         "path": "out/pkl.tmLanguage.json"
-      }
-    ],
-    "semanticTokenTypes": [
-      {
-        "id": "punctuation",
-        "description": "Punctuation symbols"
-      },
-      {
-        "id": "string-escape",
-        "description": "String escape characters"
-      },
-      {
-        "id": "constant",
-        "description": "Constants built into the language, such as booleans or nulls"
-      },
-      {
-        "id": "error",
-        "description": "Invalid parsing sequences"
-      }
-    ],
-    "semanticTokenScopes": [
-      {
-        "scopes": {
-          "keyword": [
-            "keyword.pkl"
-          ],
-          "punctuation": [
-            "punctuation.pkl"
-          ],
-          "punctuationBracket": [
-            "punctuation.bracket.pkl"
-          ],
-          "control": [
-            "keyword.control.pkl"
-          ],
-          "error": [
-            "invalid.illegal.pkl"
-          ],
-          "stringEscape": [
-            "constant.character.escape.pkl"
-          ],
-          "constant": [
-            "constant.character.language.pkl"
-          ]
-        }
       }
     ],
     "configurationDefaults": {
@@ -192,12 +147,10 @@
   },
   "scripts": {
     "clean": "shx rm -rf out/",
-    "build": "npm run clean && npm run build:pkl && npm run build:code && npm run build:tree-sitter && npm run build:download-lsp",
-    "build:local": "npm run clean && npm run build:pkl && npm run build:code && npm run build:tree-sitter:local && npm run build:download-lsp",
-    "build:pkl": "pkl eval -m . src/pkl/index.pkl",
+    "build": "npm run clean && npm run build:tmbundle && npm run build:code && npm run build:download-lsp",
+    "build:local": "npm run clean && npm run build:tmbundle && npm run build:code && npm run build:download-lsp",
+    "build:tmbundle": "shx mkdir -p out/ && cp textmate-bundle/Syntaxes/pkl.tmLanguage.json out/",
     "build:download-lsp": "tsx scripts/download-lsp-jar.ts",
-    "build:tree-sitter": "shx mkdir -p out/ && cd node_modules/@apple/tree-sitter-pkl && tree-sitter build --wasm && shx mv tree-sitter-pkl.wasm ../../../out/pkl.wasm",
-    "build:tree-sitter:local": "shx mkdir -p out/ && cd node_modules/@apple/tree-sitter-pkl && tree-sitter build --wasm && cd - && mv node_modules/@apple/tree-sitter-pkl/tree-sitter-pkl.wasm out/pkl.wasm",
     "build:code": "shx mkdir -p out/ && tsc",
     "collect-dependencies": "tsx scripts/collect-dependencies.ts",
     "lint:fix": "prettier -w src/",
@@ -214,28 +167,17 @@
     "clone-grammar": "git submodule update --init --recursive"
   },
   "dependencies": {
-    "vscode-languageclient": "^10.1.1",
-    "web-tree-sitter": "^0.25.10"
+    "vscode-languageclient": "^10.1.1"
   },
   "devDependencies": {
-    "@apple/tree-sitter-pkl": "^0.22.0",
     "@types/node": "^24.10.0",
     "@types/vscode": "^1.59.0",
     "prettier": "^3.9.9",
     "shx": "^0.4.0",
-    "tree-sitter-cli": "^0.25.10",
     "tsx": "^4.23.15",
     "tslint": "^6.1.3",
     "typescript": "^7.0.2",
     "@vscode/vsce": "^3.6.2",
     "@vscode/test-electron": "^3.1.0"
-  },
-  "peerDependencies": {
-    "tree-sitter": "^0.25.0"
-  },
-  "peerDependenciesMeta": {
-    "tree-sitter": {
-      "optional": true
-    }
   }
 }
