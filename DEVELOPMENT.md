@@ -2,14 +2,6 @@
 
 ## Building locally
 
-### Emscripten
-
-At the moment, we require emscripten version 2.0.24 to build the project, because tree-sitter-pkl
-is incompatible with `.wasm` modules built using newer versions.
-
-The easiest way to set up emscripten is through [emsdk](https://github.com/emscripten-core/emsdk).
-Clone the project down, and within the repo, run `./emsdk install 2.0.24 && ./emsdk activate 2.0.24`.
-
 ### Building the extension
 
 To install all NPM dependencies, run `npm install`.
@@ -32,6 +24,6 @@ To collect the source code and licenses of all 3rd party components distributed 
 This produces `.dist/pkl-vscode-<version>-third-party-sources.zip`, with one folder per component.
 Pass `-- --output <path.zip>` to write it somewhere else.
 
-If the extension starts shipping anything else that's not a npm non-dev dependency, update `scripts/collect-dependencies.ts`.
+If the extension adds or removes anything that's not a npm non-dev dependency, update `scripts/collect-dependencies.ts`.
 
 The script needs `tar` and `zip` executables in the path.
