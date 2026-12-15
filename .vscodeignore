@@ -8,3 +8,5 @@
 !queries/*
 !img/*
 !LICENSE
+
+!node_modules/**/!(*.map|*.d.ts)
