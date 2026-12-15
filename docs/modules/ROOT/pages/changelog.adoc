@@ -1,5 +1,18 @@
 = Changelog
 
+[[release-0.25.1]]
+== 0.25.1 (2026-12-16)
+
+=== Fixes
+
+* Fix issue where the language plugin fails to start (https://github.com/apple/pkl-vscode/pull/131[#131]).
+
+=== Contributors ❤️
+
+Thank you to all of our contributors!
+
+* https://github.com/bioball[@bioball]
+
 [[release-0.25.0]]
 == 0.25.0 (2026-12-15)
 
