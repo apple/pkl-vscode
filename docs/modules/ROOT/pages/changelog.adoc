@@ -1,5 +1,30 @@
 = Changelog
 
+[[release-0.25.0]]
+== 0.25.0 (2026-12-15)
+
+=== Additions
+
+* Add workspace settings for configuring external readers (https://github.com/apple/pkl-vscode/126[#126]).
+* Add `onEnter` support routed to pkl-lsp (https://github.com/apple/pkl-vscode/127[#127]).
+
+=== Changes
+
+* Remove tree-sitter based syntax highlighting wo, because the textmate grammar is now complete (https://github.com/apple/pkl-vscode/128[#128]).
+* Bump bundled pkl-lsp to 0.10.0 (https://github.com/apple/pkl-vscode/129[#129]).
+
+=== Fixes
+
+* Fix `Semver.toString` and Maven group ID paths (https://github.com/apple/pkl-vscode/122[#122]).
+* Fix issue where tokens created by the tree-sitter based semantic highlighter was being overridden by semantic tokens from pkl-lsp (https://github.com/apple/pkl-vscode/125[#125], https://github.com/apple/pkl-vscode/128[#128]).
+
+=== Contributors ❤️
+
+Thank you to all of our contributors!
+
+* https://github.com/bioball[@bioball]
+* https://github.com/utkarshpatwa393-sys[@utkarshpatwa393-sys]
+
 [[release-0.24.0]]
 == 0.24.0 (2026-11-06)
 
