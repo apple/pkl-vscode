@@ -1,5 +1,18 @@
 = Changelog
 
+[[release-0.25.2]]
+== 0.25.2 (2026-12-16)
+
+=== Fixes
+
+* Fix issue where the "enter" keybinding is active for non-Pkl files (https://github.com/apple/pkl-vscode/pull/134[#134]).
+
+=== Contributors ❤️
+
+Thank you to all of our contributors!
+
+* https://github.com/bioball[@bioball]
+
 [[release-0.25.1]]
 == 0.25.1 (2026-12-15)
 
