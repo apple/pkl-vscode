@@ -186,7 +186,7 @@
       {
         "command": "pkl.handleEnter",
         "key": "enter",
-        "when": "editorTextFocus && !suggestWidgetVisible && !renameInputVisible && !inSnippetMode"
+        "when": "editorTextFocus && editorLangId == 'pkl' && !suggestWidgetVisible && !renameInputVisible && !inSnippetMode"
       }
     ]
   },
