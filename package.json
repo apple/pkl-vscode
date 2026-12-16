@@ -3,7 +3,7 @@
   "displayName": "Pkl",
   "description": "Rich language support for Pkl files.",
   "icon": "img/icon.png",
-  "version": "0.25.1",
+  "version": "0.25.2",
   "publisher": "Pkl",
   "license": "Apache-2.0",
   "repository": {
