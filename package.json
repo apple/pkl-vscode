@@ -217,7 +217,7 @@
   "devDependencies": {
     "@types/node": "^24.10.0",
     "@types/vscode": "^1.59.0",
-    "prettier": "^3.9.9",
+    "prettier": "^3.10.3",
     "shx": "^0.4.0",
     "tsx": "^4.23.15",
     "tslint": "^6.1.3",
